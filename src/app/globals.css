@@ -29,6 +29,19 @@
   --coffee-clay: #DD8D5B;
   --coffee-line: rgba(39, 24, 19, 0.1);
   --coffee-line-strong: rgba(39, 24, 19, 0.22);
+  --coffee-shell: #F5EFE7;
+  --coffee-shell-strong: #EFE7DC;
+  --coffee-panel: #FAF6F0;
+  --coffee-panel-muted: #F3ECE4;
+  --coffee-text-primary: #2F2A24;
+  --coffee-text-soft: #6B5E52;
+  --coffee-muted-soft: #9C8F84;
+  --coffee-border-soft: #E6DED3;
+  --coffee-border-card: #E8DFD4;
+  --coffee-border-input: #E2D8CC;
+  --coffee-violet: #7C5CFF;
+  --coffee-violet-soft: #EEE9FF;
+  --coffee-shadow-soft: rgba(120, 90, 60, 0.06);
 
   /* Neutrals */
   --neutral-50: #F9FAFB;

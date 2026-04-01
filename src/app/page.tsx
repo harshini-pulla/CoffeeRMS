@@ -1,8 +1,9 @@
 'use client';
 
 import { motion, useScroll, useTransform } from 'framer-motion';
-import { ArrowRight, ChevronDown, Menu, ShieldCheck, Sparkles, Workflow, X } from 'lucide-react';
+import { ArrowRight, ChevronDown, FileText, History, Mail, Menu, MessageSquareText, Search, ShieldCheck, Workflow, X } from 'lucide-react';
 import { absoluteUrl, site } from '@/lib/site';
+import Image from 'next/image';
 import { useRef, useState } from 'react';
 
 const simulationSteps = [
@@ -96,26 +97,219 @@ const control = [
   }
 ];
 
-const copilotHighlights = [
+type PlatformPillar = {
+  key: 'copilot' | 'candidates' | 'interview';
+  eyebrow: string;
+  badge: string;
+  title: string;
+  description: string;
+  supporting: string;
+  chips: string[];
+  bullets: string[];
+  prompt?: string;
+  response?: string;
+  image?: string;
+  alt?: string;
+  score?: string;
+  outcome?: string;
+  candidate?: string;
+  role?: string;
+  campaign?: string;
+  summary?: string;
+  signals?: string[];
+  flags?: string[];
+  outputs?: string[];
+};
+
+const platformPillars: PlatformPillar[] = [
   {
-    title: 'Chat-native command center',
+    key: 'copilot',
+    eyebrow: 'Recruiter Co-pilot',
+    badge: 'Chat-native command center',
+    title: 'Sync every recruiter conversation back into CoffeeRMS.',
     description:
-      'An embedded assistant with live conversation history, quick actions, and rich AGUI responses so recruiters can orchestrate work without leaving CoffeeRMS.',
-    icon: Sparkles
+      'Recruiters can work in ChatGPT or another LLM and sync every question, answer, and next action back into CoffeeRMS.',
+    supporting:
+      'It becomes the command layer for campaign lookups, candidate matching, history, and recruiter actions.',
+    chips: ['External LLM sync', 'Shared chat history', 'Structured recruiter answers'],
+    bullets: [
+      'Keep searches, campaign lookups, and recruiter commands in one workspace.',
+      'Return live counts and candidate actions as structured cards.',
+      'Keep answers auditable with visible status context.'
+    ],
+    image: '/photos/ai.png',
+    alt: 'CoffeeRMS AI copilot interface inside the recruiter workspace.'
   },
   {
-    title: 'Workflow automation tools',
+    key: 'candidates',
+    eyebrow: 'Candidates + ATS management',
+    badge: 'Profile, pipeline, and deep research',
+    title: 'Review the candidate record, generated research, and team actions in one place.',
     description:
-      'Gemini-powered function calls manage candidates, campaigns, and job descriptions—discover, match, update, and launch hiring flows via natural language.',
-    icon: Workflow
+      'CoffeeRMS keeps shortlist decisions, resume sharing, communication, profile URLs, and AI research in one pipeline.',
+    supporting:
+      'The candidate profile becomes one place for fit score, signals, pre-screen answers, and team collaboration.',
+    chips: ['ATS pipeline', 'Deep research', 'Resume sharing', 'Team communication'],
+    bullets: [
+      'Generate candidate URLs and grounded research from resume and profile data.',
+      'Show fit score, recruiter summary, projects, signals, and risk flags together.',
+      'Keep status changes, emails, shared resumes, and history on one record.'
+    ],
+    score: '25%',
+    outcome: 'Poor match',
+    candidate: 'PULLA KRISHNA SAI HARSHINI',
+    role: 'AI Engineer',
+    campaign: 'AI Engineer',
+    summary:
+      'Strong MERN, AWS, and API testing base, but limited proof of production AI and ML work.',
+    signals: ['LinkedIn + GitHub verified', 'Recruiter summary generated', 'Pre-screening answers reviewed'],
+    flags: [
+      'AI framework answers were nonsensical.',
+      'Claimed AI experience is not backed by listed projects.',
+      'Current evidence points to a stronger full-stack or cloud fit.'
+    ],
+    image: '/photos/candidate.jpeg',
+    alt: 'CoffeeRMS candidate profile and deep research view.'
   },
   {
-    title: 'Governed enterprise guardrails',
+    key: 'interview',
+    eyebrow: 'AI Interviewer',
+    badge: 'Automated first screening',
+    title: 'Run AI screening and interviews in one connected first-round flow.',
     description:
-      'Every action returns explicit results and updates shared context chips, giving teams auditability, visibility, and confidence at scale.',
-    icon: ShieldCheck
+      'Mark a candidate fit, send the pre-screen form, review responses, and launch the AI interview.',
+    supporting:
+      'CoffeeRMS sends transcripts, scorecards, and evaluation back to recruiters.',
+    chips: ['Tokenized pre-screen form', 'LiveKit interview room', 'Transcript sync', 'AI evaluation'],
+    bullets: [
+      'Send a branded pre-screen form after shortlist.',
+      'Review structured answers directly in RMS.',
+      'Return transcript, score, summary, and action points.'
+    ],
+    outputs: ['Transcript', 'Scorecard', 'Summary', 'Action points', 'Ratings']
   }
 ];
+
+const candidateTabs = ['General Info', 'Deep Research', 'Pre-Screening Answers'];
+
+const aiToolSupport = [
+  {
+    label: 'Claude AI',
+    image: '/photos/Claude-ai-logo.webp',
+    alt: 'Claude AI logo',
+    tileClassName: 'bg-white'
+  },
+  {
+    label: 'OpenClaw',
+    image: '/photos/openclaw.png',
+    alt: 'OpenClaw logo',
+    tileClassName: 'bg-[#090909]'
+  },
+  {
+    label: 'Kimi',
+    image: '/photos/Kimi-logo-2025.png',
+    alt: 'Kimi logo',
+    tileClassName: 'bg-[#090909]'
+  }
+];
+
+const interviewFlow = [
+  {
+    title: 'Shortlist candidate as fit',
+    detail: 'Create the pre-screen link and move the candidate into screening.'
+  },
+  {
+    title: 'Collect pre-screening responses',
+    detail: 'Validate answers and move the candidate to review.'
+  },
+  {
+    title: 'Provision AI interview context',
+    detail: 'Load candidate details, resume, JD, room link, and duration.'
+  },
+  {
+    title: 'Run the live AI interview',
+    detail: 'Run the guided interview and evaluate JD alignment.'
+  },
+  {
+    title: 'Push recruiter-ready outputs back to RMS',
+    detail: 'Return transcripts, scorecards, summaries, and next steps.'
+  }
+];
+
+function getPillarCards(pillar: PlatformPillar) {
+  if (pillar.key === 'copilot') {
+    return [
+      {
+        title: 'Chat-native command center',
+        description: pillar.bullets[0],
+        icon: MessageSquareText
+      },
+      {
+        title: 'Previous chats and search history',
+        description: pillar.supporting,
+        icon: History
+      },
+      {
+        title: 'Candidate and campaign actions',
+        description: pillar.bullets[1],
+        icon: Workflow
+      },
+      {
+        title: 'Governed enterprise responses',
+        description: pillar.bullets[2],
+        icon: ShieldCheck
+      }
+    ];
+  }
+
+  if (pillar.key === 'candidates') {
+    return [
+      {
+        title: 'Deep research',
+        description: pillar.bullets[0],
+        icon: Search
+      },
+      {
+        title: 'ATS pipeline',
+        description: pillar.bullets[2],
+        icon: Workflow
+      },
+      {
+        title: 'Fit score and risk review',
+        description: pillar.bullets[1],
+        icon: ShieldCheck
+      },
+      {
+        title: 'Resume and recruiter summary',
+        description: pillar.summary ?? '',
+        icon: FileText
+      }
+    ];
+  }
+
+  return [
+    {
+      title: 'Pre-screening form',
+      description: pillar.bullets[0],
+      icon: Mail
+    },
+    {
+      title: 'Form responses review',
+      description: pillar.bullets[1],
+      icon: Search
+    },
+    {
+      title: 'Live AI interview',
+      description: pillar.supporting,
+      icon: MessageSquareText
+    },
+    {
+      title: 'Transcript and scorecard',
+      description: pillar.outputs?.join(' · ') ?? '',
+      icon: ShieldCheck
+    }
+  ];
+}
 
 const jsonLd = {
   '@context': 'https://schema.org',
@@ -607,108 +801,258 @@ export default function Home() {
           </div>
         </section>
 
-        <section id="copilot" className="border-b border-[var(--coffee-line)] bg-[var(--coffee-cream)] py-24 sm:py-32">
-          <div className="mx-auto max-w-7xl px-6 sm:px-8">
-            <div className="grid gap-16 lg:grid-cols-[minmax(0,1.25fr)_minmax(0,1fr)] lg:gap-20">
-              <motion.div
-                initial={{ opacity: 0, y: 24 }}
-                whileInView={{ opacity: 1, y: 0 }}
-                viewport={{ once: true, margin: '-120px' }}
-                transition={{ duration: 0.6 }}
-                className="space-y-8"
-              >
-                <div>
-                  <span className="inline-flex items-center gap-2 rounded-full bg-[var(--coffee-paper)] px-4 py-2 text-xs font-bold uppercase tracking-[0.24em] text-[var(--coffee-muted)]">
-                    CoffeeRMS Copilot
-                  </span>
-                  <h2 className="mt-6 font-heading text-4xl leading-[0.96] tracking-[-0.05em] text-[var(--coffee-ink)] sm:text-5xl lg:text-6xl">
-                    Your enterprise AI assistant for candidate operations.
-                  </h2>
-                  <p className="mt-5 max-w-3xl text-lg leading-8 text-[var(--coffee-muted)] sm:text-xl">
-                    Copilot is the Gemini-powered assistant inside CoffeeRMS. It sits in every recruiter workspace as a live command center—chat-native UI on the surface, database-aware automation underneath.
-                  </p>
-                </div>
+        <section id="copilot" className="relative overflow-hidden border-b border-[var(--coffee-line)] bg-[linear-gradient(180deg,var(--coffee-shell)_0%,var(--coffee-cream)_38%,#f1e6da_100%)] py-24 sm:py-32">
+          <div className="pointer-events-none absolute inset-x-0 top-0 h-56 bg-[radial-gradient(circle_at_top,rgba(221,141,91,0.12),transparent_62%)]" />
+          <div className="pointer-events-none absolute left-[-8%] top-40 h-64 w-64 rounded-full bg-[rgba(255,255,255,0.32)] blur-3xl" />
+          <div className="pointer-events-none absolute bottom-16 right-[-6%] h-72 w-72 rounded-full bg-[rgba(184,107,47,0.08)] blur-3xl" />
+          <div className="relative mx-auto max-w-7xl px-6 sm:px-8">
+            <div className="mx-auto max-w-3xl text-center">
+              <span className="inline-flex items-center rounded-full bg-[var(--coffee-paper)] px-4 py-2 text-xs font-bold uppercase tracking-[0.24em] text-[var(--coffee-muted)] shadow-[0_8px_24px_rgba(39,24,19,0.06)]">
+                CoffeeRMS platform showcase
+              </span>
+              <h2 className="mt-6 font-heading text-4xl leading-[0.96] tracking-[-0.05em] text-[var(--coffee-ink)] sm:text-5xl lg:text-6xl">
+                A recruiter copilot that feels native to the rest of CoffeeRMS.
+              </h2>
+              <p className="mt-6 text-lg leading-8 text-[var(--coffee-muted)] sm:text-xl">
+                Show the recruiter co-pilot, candidate system, and AI interviewer as connected pillars from research to screening.
+              </p>
+            </div>
 
-                <div className="grid gap-6 sm:grid-cols-2">
-                  <motion.div
-                    initial={{ opacity: 0, y: 18 }}
+            <div className="mt-8 flex flex-wrap justify-center gap-3">
+              <span className="inline-flex items-center gap-2 rounded-full border border-[var(--coffee-line-strong)] bg-[var(--coffee-paper)] px-4 py-2 text-sm font-medium text-[var(--coffee-ink)] shadow-[0_10px_24px_rgba(39,24,19,0.05)]">
+                <MessageSquareText className="h-4 w-4 text-[var(--coffee-accent)]" />
+                Recruiter Co-pilot
+              </span>
+              <span className="inline-flex items-center gap-2 rounded-full border border-[var(--coffee-line-strong)] bg-[var(--coffee-paper)] px-4 py-2 text-sm font-medium text-[var(--coffee-ink)] shadow-[0_10px_24px_rgba(39,24,19,0.05)]">
+                <Search className="h-4 w-4 text-[var(--coffee-accent)]" />
+                Candidates + ATS
+              </span>
+              <span className="inline-flex items-center gap-2 rounded-full border border-[var(--coffee-line-strong)] bg-[var(--coffee-paper)] px-4 py-2 text-sm font-medium text-[var(--coffee-ink)] shadow-[0_10px_24px_rgba(39,24,19,0.05)]">
+                <Workflow className="h-4 w-4 text-[var(--coffee-accent)]" />
+                AI Interviewer
+              </span>
+              <span className="inline-flex items-center gap-2 rounded-full border border-[var(--coffee-line-strong)] bg-[var(--coffee-paper)] px-4 py-2 text-sm font-medium text-[var(--coffee-ink)] shadow-[0_10px_24px_rgba(39,24,19,0.05)]">
+                <ShieldCheck className="h-4 w-4 text-[var(--coffee-accent)]" />
+                Structured evidence
+              </span>
+            </div>
+
+            <div className="mt-12 space-y-5">
+              {platformPillars.map((pillar, index) => {
+                const featureCards = getPillarCards(pillar);
+
+                return (
+                  <motion.article
+                    key={pillar.title}
+                    initial={{ opacity: 0, y: 24 }}
                     whileInView={{ opacity: 1, y: 0 }}
-                    viewport={{ once: true, margin: '-80px' }}
-                    transition={{ duration: 0.55 }}
-                    className="rounded-[1.25rem] border border-[var(--coffee-line-strong)] bg-[var(--coffee-paper)] p-5 shadow-[0_10px_26px_rgba(39,24,19,0.07)]"
+                    viewport={{ once: true, margin: '-120px' }}
+                    transition={{ duration: 0.6, delay: index * 0.06 }}
+                    className="overflow-hidden rounded-[2rem] border border-[rgba(184,107,47,0.14)] bg-[linear-gradient(135deg,var(--coffee-paper)_0%,var(--coffee-cream)_56%,#f2e2d2_100%)] shadow-[0_18px_48px_rgba(120,90,60,0.07)]"
                   >
-                    <h3 className="font-heading text-xl leading-[1.1] tracking-[-0.04em] text-[var(--coffee-ink)] sm:text-2xl">
-                      Candidate + campaign intelligence
-                    </h3>
-                    <p className="mt-3 text-sm leading-7 text-[var(--coffee-muted)] sm:text-base">
-                      Discover, match, and enrich candidate records with URS and deep-search insights. Copilot calls the same services your teams use manually and returns structured, auditable results in seconds.
-                    </p>
-                  </motion.div>
+                    <div className="grid gap-0 xl:grid-cols-[minmax(0,0.48fr)_minmax(0,0.52fr)] xl:items-center">
+                      <div
+                        className={`border-b border-[rgba(184,107,47,0.12)] bg-[linear-gradient(180deg,rgba(255,249,242,0.92)_0%,rgba(239,215,193,0.38)_100%)] p-5 sm:p-6 xl:border-b-0 xl:p-7 ${
+                          index % 2 === 1 ? 'xl:order-2 xl:border-l' : 'xl:border-r'
+                        }`}
+                      >
+                        <div className="flex flex-wrap items-center gap-3">
+                          <span className="rounded-full bg-[linear-gradient(135deg,var(--coffee-ink)_0%,#4b2d24_100%)] px-3 py-1 text-[0.68rem] font-semibold uppercase tracking-[0.18em] text-[var(--coffee-cream)] shadow-[0_8px_20px_rgba(39,24,19,0.14)]">
+                            {pillar.badge}
+                          </span>
+                          <span className="rounded-full border border-[rgba(184,107,47,0.16)] bg-[rgba(255,247,240,0.92)] px-3 py-1 text-[0.72rem] font-medium text-[var(--coffee-copper)] shadow-[0_4px_12px_rgba(184,107,47,0.08)]">
+                            {pillar.eyebrow}
+                          </span>
+                        </div>
 
-                  <motion.div
-                    initial={{ opacity: 0, y: 18 }}
-                    whileInView={{ opacity: 1, y: 0 }}
-                    viewport={{ once: true, margin: '-80px' }}
-                    transition={{ duration: 0.55, delay: 0.12 }}
-                    className="rounded-[1.25rem] border border-[var(--coffee-line-strong)] bg-[var(--coffee-paper)] p-5 shadow-[0_10px_26px_rgba(39,24,19,0.07)]"
-                  >
-                    <h3 className="font-heading text-xl leading-[1.1] tracking-[-0.04em] text-[var(--coffee-ink)] sm:text-2xl">
-                      Conversation-to-action workflows
-                    </h3>
-                    <p className="mt-3 text-sm leading-7 text-[var(--coffee-muted)] sm:text-base">
-                      Launch campaigns, update requisitions, assign recruiters, and log every change. Copilot keeps the audit trail in sync so operations leaders have complete visibility.
-                    </p>
-                  </motion.div>
-                </div>
+                        <h3 className="mt-4 font-heading text-[1.9rem] leading-[1.02] tracking-[-0.04em] text-[var(--coffee-ink)] sm:text-[2.35rem] lg:text-[2.9rem] lg:leading-[1]">
+                          {pillar.title}
+                        </h3>
+                        <p className="mt-3 max-w-[34rem] text-sm leading-7 text-[var(--coffee-muted)] sm:text-base sm:leading-8">
+                          {pillar.description}
+                        </p>
 
-                <div className="space-y-3">
-                  <p className="text-sm font-semibold uppercase tracking-[0.2em] text-[var(--coffee-muted)]">
-                    Why enterprises trust Copilot
-                  </p>
-                  <ul className="space-y-2 text-sm leading-7 text-[var(--coffee-muted)] sm:text-base">
-                    <li>
-                      • Database-aware tools for candidates, campaigns, and job descriptions—backed by governed Gemini function calling.
-                    </li>
-                    <li>
-                      • Automation hooks to assign, update, or create records across CoffeeRMS without tab-hopping.
-                    </li>
-                    <li>
-                      • Shared context chips keep teams aligned on counts, statuses, and new signals after every command.
-                    </li>
-                  </ul>
-                </div>
-              </motion.div>
+                        <div className="mt-5 grid gap-3 sm:grid-cols-2">
+                          {featureCards.map((item, cardIndex) => (
+                            <motion.div
+                              key={item.title}
+                              initial={{ opacity: 0, y: 16 }}
+                              whileInView={{ opacity: 1, y: 0 }}
+                              viewport={{ once: true, margin: '-80px' }}
+                              transition={{ duration: 0.45, delay: cardIndex * 0.05 }}
+                              className="rounded-[1.35rem] border border-[rgba(184,107,47,0.14)] bg-[linear-gradient(180deg,rgba(255,249,242,0.88)_0%,rgba(247,239,230,0.92)_100%)] p-4 shadow-[0_8px_18px_rgba(184,107,47,0.07)]"
+                            >
+                              <div className="inline-flex h-10 w-10 items-center justify-center rounded-full bg-[linear-gradient(135deg,var(--coffee-copper)_0%,var(--coffee-clay)_100%)] text-[var(--coffee-paper)] shadow-[0_8px_16px_rgba(184,107,47,0.16)]">
+                                <item.icon className="h-4.5 w-4.5" />
+                              </div>
+                              <p className="mt-3 text-base font-semibold leading-7 text-[var(--coffee-ink)] sm:text-[1.05rem]">
+                                {item.title}
+                              </p>
+                            </motion.div>
+                          ))}
+                        </div>
 
-              <motion.div
-                initial={{ opacity: 0, y: 32 }}
-                whileInView={{ opacity: 1, y: 0 }}
-                viewport={{ once: true, margin: '-80px' }}
-                transition={{ duration: 0.6, delay: 0.1 }}
-                className="grid content-start gap-4"
-              >
-                {copilotHighlights.map((item, index) => (
-                  <motion.div
-                    key={item.title}
-                    initial={{ opacity: 0, y: 18 }}
-                    whileInView={{ opacity: 1, y: 0 }}
-                    viewport={{ once: true, margin: '-80px' }}
-                    transition={{ duration: 0.55, delay: index * 0.08 }}
-                    className="flex max-w-[22rem] gap-3 rounded-[1.25rem] border border-[var(--coffee-line-strong)] bg-[color:rgba(255,250,245,0.68)] p-4 shadow-[0_10px_24px_rgba(39,24,19,0.07)] backdrop-blur-[2px]"
-                  >
-                    <div className="inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-[var(--coffee-ink)]/90 text-[var(--coffee-cream)]">
-                      <item.icon className="h-5 w-5" />
+                        <div className="mt-5 flex flex-wrap gap-2">
+                          {pillar.chips.map((chip) => (
+                            <span
+                              key={chip}
+                              className="rounded-full border border-[rgba(184,107,47,0.12)] bg-[rgba(255,249,242,0.88)] px-3 py-1.5 text-[0.72rem] font-medium text-[var(--coffee-ink)] shadow-[0_6px_14px_rgba(184,107,47,0.06)]"
+                            >
+                              {chip}
+                            </span>
+                          ))}
+                        </div>
+                      </div>
+
+                      <div className={`relative flex items-center justify-center bg-[linear-gradient(180deg,var(--coffee-cream)_0%,var(--coffee-mist)_100%)] p-3 sm:p-4 lg:p-5 ${index % 2 === 1 ? 'xl:order-1' : ''}`}>
+                        <div className="pointer-events-none absolute inset-0 bg-[radial-gradient(circle_at_50%_28%,rgba(255,255,255,0.46),transparent_52%)]" />
+
+                        {(pillar.key === 'copilot' || pillar.key === 'candidates') && pillar.image && pillar.alt ? (
+                          <div className="relative mx-auto w-full max-w-[760px] rounded-[1.7rem] border border-[var(--coffee-line-strong)] bg-[linear-gradient(180deg,var(--coffee-paper)_0%,var(--coffee-cream)_100%)] p-3 shadow-[0_16px_34px_rgba(39,24,19,0.08)] ring-1 ring-white/55">
+                            <div className="mb-3 flex items-center justify-between rounded-[1rem] border border-[var(--coffee-line)] bg-[color:rgba(247,239,230,0.8)] px-4 py-2.5">
+                              <div className="flex items-center gap-2">
+                                <span className="h-2.5 w-2.5 rounded-full bg-[#ffb8a6]" />
+                                <span className="h-2.5 w-2.5 rounded-full bg-[#ffd38d]" />
+                                <span className="h-2.5 w-2.5 rounded-full bg-[#87d7a1]" />
+                              </div>
+                              <span className="text-[0.68rem] font-semibold uppercase tracking-[0.18em] text-[var(--coffee-muted)]">
+                                {pillar.key === 'copilot' ? 'CoffeeRMS workspace' : 'Candidate review workspace'}
+                              </span>
+                            </div>
+                            <div className="relative overflow-hidden rounded-[1.35rem] border border-[var(--coffee-line-strong)] bg-[var(--coffee-paper)]">
+                              <Image
+                                src={encodeURI(pillar.image)}
+                                alt={pillar.alt}
+                                width={2070}
+                                height={1422}
+                                className="block h-auto w-full bg-[var(--coffee-paper)]"
+                              />
+                              <div className="pointer-events-none absolute inset-0 bg-[rgba(247,239,230,0.14)] mix-blend-multiply" />
+                            </div>
+
+                            {pillar.key === 'copilot' ? (
+                              <div className="mt-3 rounded-[1.2rem] border border-[var(--coffee-line)] bg-[rgba(255,249,242,0.9)] p-3 shadow-[0_10px_22px_rgba(39,24,19,0.06)]">
+                                <div className="mb-3 flex items-center justify-between px-1">
+                                  <span className="text-[0.62rem] font-semibold uppercase tracking-[0.18em] text-[var(--coffee-muted)]">
+                                    AI tools supported
+                                  </span>
+                                  <span className="text-[0.68rem] font-medium text-[var(--coffee-muted)]">Works across leading AI apps</span>
+                                </div>
+                                <div className="flex flex-wrap items-center gap-2.5">
+                                  {aiToolSupport.map((tool, toolIndex) => (
+                                    <motion.div
+                                      key={tool.label}
+                                      initial={{ opacity: 0, y: 10 }}
+                                      whileInView={{ opacity: 1, y: 0 }}
+                                      viewport={{ once: true, margin: '-60px' }}
+                                      transition={{ duration: 0.35, delay: toolIndex * 0.06 }}
+                                      whileHover={{ y: -2, scale: 1.01 }}
+                                      className={`flex h-[54px] w-[54px] items-center justify-center overflow-hidden rounded-[0.95rem] border border-[rgba(39,24,19,0.1)] shadow-[0_8px_18px_rgba(39,24,19,0.08)] ${tool.tileClassName}`}
+                                    >
+                                      <div className="relative h-[42px] w-[42px] overflow-hidden rounded-[0.7rem]">
+                                        <Image
+                                          src={encodeURI(tool.image)}
+                                          alt={tool.alt}
+                                          fill
+                                          className="object-contain"
+                                          sizes="54px"
+                                        />
+                                      </div>
+                                    </motion.div>
+                                  ))}
+                                </div>
+                              </div>
+                            ) : null}
+
+                            {pillar.key === 'candidates' ? (
+                              <div className="mt-3 grid gap-3 sm:grid-cols-[1fr_auto] sm:items-center">
+                                <div className="flex flex-wrap gap-2">
+                                  {candidateTabs.map((tab, tabIndex) => (
+                                    <span
+                                      key={tab}
+                                      className={`rounded-full px-3 py-1.5 text-[0.72rem] font-medium ${
+                                        tabIndex === 1
+                                          ? 'border border-[rgba(184,107,47,0.16)] bg-[rgba(255,247,240,0.92)] text-[var(--coffee-copper)]'
+                                          : 'border border-[var(--coffee-line)] bg-[rgba(255,249,242,0.72)] text-[var(--coffee-muted)]'
+                                      }`}
+                                    >
+                                      {tab}
+                                    </span>
+                                  ))}
+                                </div>
+                                <div className="rounded-[1rem] border border-[rgba(184,107,47,0.14)] bg-[var(--coffee-paper)] px-4 py-2.5 text-right shadow-[0_8px_18px_rgba(184,107,47,0.08)]">
+                                  <p className="text-[0.68rem] font-semibold uppercase tracking-[0.18em] text-[var(--coffee-muted)]">
+                                    Fit score
+                                  </p>
+                                  <p className="mt-1 text-lg font-semibold text-[var(--coffee-ink)]">{pillar.score}</p>
+                                  <p className="text-sm text-[var(--coffee-copper)]">{pillar.outcome}</p>
+                                </div>
+                              </div>
+                            ) : null}
+                          </div>
+                        ) : (
+                          <div className="relative mx-auto w-full max-w-[760px] rounded-[1.7rem] border border-[rgba(184,107,47,0.14)] bg-[linear-gradient(180deg,var(--coffee-paper)_0%,#f4ebe2_100%)] p-4 shadow-[0_16px_34px_rgba(39,24,19,0.08)] ring-1 ring-white/55">
+                            <div className="rounded-[1.15rem] border border-[rgba(184,107,47,0.12)] bg-[rgba(255,249,242,0.88)] px-4 py-4">
+                              <p className="text-[0.68rem] font-semibold uppercase tracking-[0.18em] text-[var(--coffee-muted)]">
+                                First-screening pipeline
+                              </p>
+                              <h4 className="mt-2 text-lg font-semibold text-[var(--coffee-ink)] sm:text-xl">
+                                Pre-screen to AI interview to recruiter review
+                              </h4>
+                            </div>
+
+                            <div className="relative mt-4 space-y-2.5 before:absolute before:bottom-6 before:left-[1.05rem] before:top-4 before:w-px before:bg-[linear-gradient(180deg,rgba(184,107,47,0.26)_0%,rgba(184,107,47,0.05)_100%)] sm:before:left-[1.1rem]">
+                              {interviewFlow.map((step, stepIndex) => (
+                                <motion.div
+                                  key={step.title}
+                                  initial={{ opacity: 0, x: 18 }}
+                                  whileInView={{ opacity: 1, x: 0 }}
+                                  viewport={{ once: true, margin: '-60px' }}
+                                  transition={{ duration: 0.4, delay: stepIndex * 0.08 }}
+                                  whileHover={{ x: 4 }}
+                                  className="relative grid gap-3 sm:grid-cols-[auto_1fr] sm:items-start"
+                                >
+                                  <motion.div
+                                    animate={{ scale: [1, 1.08, 1] }}
+                                    transition={{ duration: 2.2, repeat: Infinity, delay: stepIndex * 0.12 }}
+                                    className="relative z-10 inline-flex h-9 w-9 items-center justify-center rounded-2xl bg-[linear-gradient(135deg,var(--coffee-copper)_0%,var(--coffee-clay)_100%)] text-xs font-semibold text-[var(--coffee-paper)] shadow-[0_10px_18px_rgba(184,107,47,0.18)]"
+                                  >
+                                    {String(stepIndex + 1).padStart(2, '0')}
+                                  </motion.div>
+                                  <motion.div
+                                    animate={{ opacity: [0.94, 1, 0.94] }}
+                                    transition={{ duration: 2.6, repeat: Infinity, delay: stepIndex * 0.1 }}
+                                    className="rounded-[1.15rem] border border-[rgba(184,107,47,0.12)] bg-[rgba(255,250,245,0.92)] px-4 py-2.5 shadow-[0_10px_24px_rgba(184,107,47,0.06)]"
+                                  >
+                                    <p className="text-sm font-semibold text-[var(--coffee-ink)]">{step.title}</p>
+                                    <p className="mt-1 text-sm leading-6 text-[var(--coffee-muted)]">{step.detail}</p>
+                                  </motion.div>
+                                </motion.div>
+                              ))}
+                            </div>
+
+                            <div className="mt-3 rounded-[1.15rem] border border-[rgba(184,107,47,0.12)] bg-[rgba(255,249,242,0.88)] p-4 shadow-[0_10px_24px_rgba(184,107,47,0.06)]">
+                              <p className="text-[0.68rem] font-semibold uppercase tracking-[0.18em] text-[var(--coffee-muted)]">
+                                Returned to RMS
+                              </p>
+                              <div className="mt-3 flex flex-wrap gap-2">
+                                {pillar.outputs?.map((output) => (
+                                  <span
+                                    key={output}
+                                    className="rounded-full border border-[rgba(184,107,47,0.14)] bg-[var(--coffee-paper)] px-3 py-1.5 text-[0.72rem] font-medium text-[var(--coffee-ink)]"
+                                  >
+                                    {output}
+                                  </span>
+                                ))}
+                              </div>
+                            </div>
+                          </div>
+                        )}
+                      </div>
                     </div>
-                    <div>
-                      <h3 className="font-heading text-base leading-[1.05] tracking-[-0.04em] text-[var(--coffee-ink)] sm:text-lg">
-                        {item.title}
-                      </h3>
-                      <p className="mt-1.5 text-xs leading-6 text-[var(--coffee-muted)] sm:text-sm">
-                        {item.description}
-                      </p>
-                    </div>
-                  </motion.div>
-                ))}
-              </motion.div>
+                  </motion.article>
+                );
+              })}
             </div>
           </div>
         </section>
@@ -870,7 +1214,7 @@ export default function Home() {
                   <strong>Disclaimer:</strong> CoffeeRMS is not affiliated with, endorsed by, or officially associated with OpenAI or ChatGPT. ChatGPT is a trademark of OpenAI. CoffeeRMS integrates with ChatGPT for usage purposes only to provide conversational hiring solutions.
                 </p>
                 <div className="text-sm text-[var(--coffee-muted)] sm:text-right">
-                  © 2026 CoffeeRMS. All rights reserved.
+                  2026 CoffeeRMS. All rights reserved.
                 </div>
               </div>
             </div>
