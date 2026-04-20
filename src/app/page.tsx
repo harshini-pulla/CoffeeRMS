@@ -1190,18 +1190,13 @@ export default function Home() {
                 <h3 className="text-sm font-bold uppercase tracking-[0.2em] text-[var(--coffee-ink)]">Legal</h3>
                 <ul className="mt-6 space-y-4">
                   <li>
-                    <a href="https://coffeerms.com/privacy" className="text-sm text-[var(--coffee-muted)] transition-colors hover:text-[var(--coffee-ink)] sm:text-base">
+                    <a href="/privacy-policy" className="text-sm text-[var(--coffee-muted)] transition-colors hover:text-[var(--coffee-ink)] sm:text-base">
                       Privacy Policy
                     </a>
                   </li>
                   <li>
-                    <a href="https://coffeerms.com/terms" className="text-sm text-[var(--coffee-muted)] transition-colors hover:text-[var(--coffee-ink)] sm:text-base">
-                      Terms of Service
-                    </a>
-                  </li>
-                  <li>
-                    <a href="https://coffeerms.com/security" className="text-sm text-[var(--coffee-muted)] transition-colors hover:text-[var(--coffee-ink)] sm:text-base">
-                      Security
+                    <a href="/terms-and-conditions" className="text-sm text-[var(--coffee-muted)] transition-colors hover:text-[var(--coffee-ink)] sm:text-base">
+                      Terms & Conditions
                     </a>
                   </li>
                 </ul>
